@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  # 1. Veritabanı Servisi (PostgreSQL)
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: car_catalog_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: car_catalog
+    ports:
+      - "5432:5432" # Bilgisayarının 5432 portunu, konteynerin 5432 portuna bağlar
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Verilerin silinmemesi için volume
+    networks:
+      - app-network
+
+  # 2. Önbellek Servisi (Redis)
+  redis-cache:
+    image: redis:7-alpine
+    container_name: car_catalog_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+
+# Konteynerler arası haberleşme için özel bir ağ oluşturuyoruz
+networks:
+  app-network:
+    driver: bridge
+
+# Veritabanı kapansa bile verilerin kalıcı olması için volume tanımlıyoruz
+volumes:
+  postgres_data:
