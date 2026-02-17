@@ -1,0 +1,3 @@
+com/carcatalog/notification/NotificationApplication.class
+com/carcatalog/notification/config/RabbitConfig.class
+com/carcatalog/notification/NotificationListener.class

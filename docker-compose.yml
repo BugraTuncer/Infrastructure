@@ -41,6 +41,37 @@ services:
     networks:
       - app-network
 
+  # 4. Ana API Servisimiz (Car Service)
+  car-service:
+    build: ./car-service # Dockerfile'ın nerede olduğunu gösteriyoruz
+    container_name: car_catalog_api
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      # KODDAKİ LOCALHOSTLARI BURADAN EZİYORUZ (Çok Kritik!)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/car_catalog
+      SPRING_RABBITMQ_HOST: rabbitmq-broker
+      SPRING_DATA_REDIS_HOST: redis-cache
+    depends_on:
+      - postgres-db # Veritabanı ve RabbitMQ ayağa kalkmadan bu servis başlamasın
+      - rabbitmq-broker
+    networks:
+      - app-network
+
+  # 5. Bildirim Servisimiz (Notification Service)
+  notification-service:
+    build: ./notification-service
+    container_name: notification_service_app
+    restart: always
+    # Bu servisin dışarıya açılan bir portu yok (Dışarıdan kimse erişemez, sadece RabbitMQ'yu dinler. Tam güvenlik!)
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq-broker
+    depends_on:
+      - rabbitmq-broker
+    networks:
+      - app-network
+
 # Konteynerler arası haberleşme için özel bir ağ oluşturuyoruz
 networks:
   app-network:
