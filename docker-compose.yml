@@ -27,6 +27,20 @@ services:
     networks:
       - app-network
 
+  # 3. Mesaj Kuyruğu Servisi (RabbitMQ)
+  rabbitmq-broker:
+    image: rabbitmq:3-management-alpine # management tag'i bize görsel bir arayüz sağlar
+    container_name: car_catalog_rabbitmq
+    restart: always
+    ports:
+      - "5672:5672" # Mikroservislerin mesaj gönderip alacağı port
+      - "15672:15672" # Tarayıcıdan gireceğimiz yönetim paneli portu
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: secretpassword
+    networks:
+      - app-network
+
 # Konteynerler arası haberleşme için özel bir ağ oluşturuyoruz
 networks:
   app-network:
